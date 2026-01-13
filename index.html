@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنفوجرافيك بروستيش - تجربة الموشن الكاملة</title>
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sea: {
+                            turquoise: '#40E0D0',
+                            deep: '#006994',
+                            dark: '#01161b',
+                        },
+                        brand: {
+                            orange: '#FF5733',
+                            red: '#C70039',
+                            yellow: '#FFC300',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Global & Motion Styling */
+        body {
+            background-color: #01161b;
+            color: #e2e8f0;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Animated Sea Background */
+        .sea-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #004d4d 0%, #01161b 100%);
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: rgba(64, 224, 208, 0.03);
+            border-radius: 40%;
+            animation: wave-anim 25s infinite linear;
+        }
+
+        @keyframes wave-anim {
+            from { transform: translate(-25%, -25%) rotate(0deg); }
+            to { transform: translate(-25%, -25%) rotate(360deg); }
+        }
+
+        /* Interactive Square Logo */
+        .logo-container {
+            perspective: 1000px;
+        }
+        
+        .logo-square {
+            width: 160px;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 15px;
+            border: 4px solid #40E0D0;
+            box-shadow: 0 0 30px rgba(64, 224, 208, 0.5);
+            transition: transform 0.1s ease-out, box-shadow 0.3s;
+            transform-style: preserve-3d;
+        }
+
+        .logo-square:hover {
+            box-shadow: 0 0 50px rgba(64, 224, 208, 0.8);
+        }
+
+        /* Motion Cards */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+        }
+
+        /* Floating Watermark Animation */
+        .floating-watermark {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1000;
+            width: 70px;
+            height: 70px;
+            animation: float 4s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .watermark-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            border: 2px solid #40E0D0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        /* KPI Progress Bars */
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #40E0D0;
+            width: 0%;
+            transition: width 2s ease-in-out;
+        }
+
+        /* Contact Button Styling */
+        .contact-link {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(64, 224, 208, 0.1);
+            border: 1px solid #40E0D0;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            color: #40E0D0;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .contact-link:hover {
+            background: #40E0D0;
+            color: #01161b;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(64, 224, 208, 0.4);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="sea-bg">
+        <div class="wave"></div>
+    </div>
+
+    <!-- Floating Watermark -->
+    <a href="https://shera3agency.com/" target="_blank" class="floating-watermark" title="Visit Shera3 Agency">
+        <img src="https://i.ibb.co/6cSjWzjs/file.jpg" alt="Shera3 Logo" class="watermark-img">
+    </a>
+
+    <!-- Hero Section -->
+    <header class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
+        <div class="logo-container mb-12 reveal" id="heroLogoWrap">
+            <img src="https://i.ibb.co/6cSjWzjs/file.jpg" alt="Logo" class="logo-square" id="interactiveLogo">
+        </div>
+        <h1 class="text-6xl md:text-8xl font-black mb-6 tracking-tighter reveal">
+            بروستيش <span class="text-sea-turquoise">Broostish</span>
+        </h1>
+        <p class="text-2xl md:text-3xl font-light text-sea-turquoise/70 max-w-4xl reveal">
+            الخطة التسويقية المتكاملة لإعادة بناء الهوية الرقمية وتحفيز المبيعات
+        </p>
+        <div class="mt-16 reveal">
+            <div class="w-1 h-20 bg-gradient-to-b from-sea-turquoise to-transparent mx-auto animate-pulse"></div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 space-y-40 pb-40">
+
+        <!-- Introduction Section -->
+        <section class="max-w-5xl mx-auto space-y-8 reveal">
+            <h2 class="text-4xl font-bold border-r-8 border-sea-turquoise pr-6">1. مقدمة الخطة</h2>
+            <div class="glass-panel p-10 leading-loose text-xl text-gray-300">
+                تهدف هذه الخطة إلى إعادة بناء الصورة الذهنية لمطعم بروستيش في السوق، وزيادة الوعي بالعلامة التجارية، ثم تحويل هذا الوعي إلى طلبات فعلية ومبيعات مستمرة، وذلك بناءً على فيدباك فريق المبيعات وتحليل الوضع الحالي للمطعم.
+            </div>
+        </section>
+
+        <!-- Current Situation Analysis -->
+        <section class="max-w-5xl mx-auto space-y-12">
+            <h2 class="text-4xl font-bold border-r-8 border-brand-red pr-6 reveal">2. تحليل الوضع الحالي</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Weaknesses -->
+                <div class="glass-panel p-8 reveal border-t-4 border-brand-red/50">
+                    <h3 class="text-2xl font-bold text-brand-red mb-6 flex items-center">
+                        <span class="ml-3">🛑</span> نقاط الضعف
+                    </h3>
+                    <ul class="space-y-4 text-gray-400">
+                        <li class="flex items-start"><span class="text-brand-red ml-2">•</span> ضعف الوجود على السوشيال ميديا من حيث المحتوى والهوية البصرية.</li>
+                        <li class="flex items-start"><span class="text-brand-red ml-2">•</span> تصاميم غير تنافسية ولا تعكس جودة المنتج.</li>
+                        <li class="flex items-start"><span class="text-brand-red ml-2">•</span> عدم استخدام صور وفيديوهات حقيقية من داخل المطعم.</li>
+                        <li class="flex items-start"><span class="text-brand-red ml-2">•</span> موقع إلكتروني ضعيف ولا يدعم قرار الشراء.</li>
+                        <li class="flex items-start"><span class="text-brand-red ml-2">•</span> غياب العروض الترويجية سواء الدائمة أو المؤقتة.</li>
+                        <li class="flex items-start"><span class="text-brand-red ml-2">•</span> عدم استغلال آراء وتجارب العملاء في التسويق.</li>
+                    </ul>
+                </div>
+
+                <!-- Opportunities -->
+                <div class="glass-panel p-8 reveal border-t-4 border-sea-turquoise/50">
+                    <h3 class="text-2xl font-bold text-sea-turquoise mb-6 flex items-center">
+                        <span class="ml-3">⭐</span> الفرص المتاحة
+                    </h3>
+                    <ul class="space-y-4 text-gray-400">
+                        <li class="flex items-start"><span class="text-sea-turquoise ml-2">•</span> المنتج نفسه قابل للتسويق بشكل قوي جداً.</li>
+                        <li class="flex items-start"><span class="text-sea-turquoise ml-2">•</span> السوق يعتمد بشكل كبير على المحتوى المرئي المثير للشهية.</li>
+                        <li class="flex items-start"><span class="text-sea-turquoise ml-2">•</span> إمكانية التميز بسهولة من خلال الكريتيف والفيديوهات الواقعية.</li>
+                        <li class="flex items-start"><span class="text-sea-turquoise ml-2">•</span> وجود فجوة واضحة بين جودة المنتج وطريقة عرضه حاليًا.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Marketing Objectives -->
+        <section class="max-w-4xl mx-auto reveal">
+            <h2 class="text-4xl font-bold border-r-8 border-brand-yellow pr-6 mb-12 text-center md:text-right">3. الأهداف التسويقية</h2>
+            <div class="glass-panel p-10 space-y-10">
+                <div class="space-y-2">
+                    <div class="flex justify-between font-bold"><span>زيادة الوعي بالعلامة التجارية</span><span class="text-sea-turquoise">100%</span></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 100%"></div></div>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between font-bold"><span>رفع معدل التفاعل الرقمي</span><span class="text-sea-turquoise">85%</span></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 85%"></div></div>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between font-bold"><span>بناء قاعدة بيانات العملاء</span><span class="text-sea-turquoise">70%</span></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 70%"></div></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8 pt-8 border-t border-white/10 text-sm text-gray-400">
+                    <p>• زيادة عدد الطلبات أونلاين</p>
+                    <p>• خلق هوية بصرية مميزة</p>
+                    <p>• تعزيز ثقة العملاء عبر Social Proof</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detailed Strategy Phases -->
+        <section class="space-y-24">
+            <div class="text-center reveal">
+                <h2 class="text-5xl font-black mb-4">الاستراتيجية العامة</h2>
+                <p class="text-gray-500">خارطة طريق مقسمة لثلاث مراحل ذهبية</p>
+            </div>
+
+            <!-- Phase 1 -->
+            <div class="glass-panel p-12 reveal relative overflow-hidden group">
+                <div class="absolute -left-10 -top-10 text-[180px] font-black text-white/5 group-hover:text-sea-turquoise/5 transition-colors">01</div>
+                <h3 class="text-3xl font-bold text-sea-turquoise mb-8 relative">المرحلة الأولى: الوعي والتفاعل (Awareness & Engagement)</h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 relative">
+                    <div class="space-y-4">
+                        <h4 class="text-xl font-bold border-b border-sea-turquoise/30 pb-2">الهدف</h4>
+                        <p class="text-gray-400">بناء صورة مختلفة للمطعم، كسر النمط التقليدي، الوصول لأكبر عدد من الجمهور، وجمع بيانات تفاعل قوية.</p>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-xl font-bold border-b border-sea-turquoise/30 pb-2">استراتيجية المحتوى</h4>
+                        <ul class="text-sm text-gray-400 space-y-2">
+                            <li>• صور حقيقية وهوية بصرية جريئة.</li>
+                            <li>• فيديوهات Reels قصيرة (7-15 ثانية).</li>
+                            <li>• فيديوهات ASMR لإبراز القرمشة.</li>
+                            <li>• توثيق مراحل التجهيز وPOV العميل.</li>
+                        </ul>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-xl font-bold border-b border-sea-turquoise/30 pb-2">الحملات الإعلانية</h4>
+                        <p class="text-gray-400">حملات التفاعل (Engagement) ومشاهدات الفيديو في النطاق الجغرافي القريب مع التركيز على اهتمامات الوجبات السريعة.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 2 -->
+            <div class="glass-panel p-12 reveal relative overflow-hidden group">
+                <div class="absolute -left-10 -top-10 text-[180px] font-black text-white/5 group-hover:text-brand-orange/5 transition-colors">02</div>
+                <h3 class="text-3xl font-bold text-brand-orange mb-8 relative">المرحلة الثانية: العروض وجمع البيانات (Offers & Data)</h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 relative">
+                    <div class="space-y-4">
+                        <h4 class="text-xl font-bold border-b border-brand-orange/30 pb-2">الهدف</h4>
+                        <p class="text-gray-400">تحفيز أول عملية شراء، تمييز المطعم عن المنافسين، وربط العميل بالعلامة التجارية بشكل دائم.</p>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-xl font-bold border-b border-brand-orange/30 pb-2">استراتيجية العروض</h4>
+                        <ul class="text-sm text-gray-400 space-y-2">
+                            <li>• عروض الـ 48 ساعة السريعة.</li>
+                            <li>• وجبات الكومبو (Combo) للمجموعات.</li>
+                            <li>• عروض خاصة لأول طلب أونلاين.</li>
+                            <li>• سياسة الـ Upselling على الصوصات.</li>
+                        </ul>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-xl font-bold border-b border-brand-orange/30 pb-2">تحسين الموقع والـ Social Proof</h4>
+                        <p class="text-gray-400">إضافة صور حقيقية للموقع، تسهيل عملية الطلب، ونشر لقطات شاشة (Screenshots) لآراء العملاء الإيجابية.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 3 -->
+            <div class="glass-panel p-12 reveal relative overflow-hidden group">
+                <div class="absolute -left-10 -top-10 text-[180px] font-black text-white/5 group-hover:text-brand-red/5 transition-colors">03</div>
+                <h3 class="text-3xl font-bold text-brand-red mb-8 relative">المرحلة الثالثة: التحويل وإعادة الاستهداف</h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 relative">
+                    <div class="space-y-4">
+                        <h4 class="text-xl font-bold border-b border-brand-red/30 pb-2">الهدف</h4>
+                        <p class="text-gray-400">تحويل المتفاعلين إلى عملاء فعليين وزيادة معدل تكرار الطلب (Retention).</p>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-xl font-bold border-b border-brand-red/30 pb-2">الحملات الإعلانية</h4>
+                        <p class="text-gray-400">إطلاق حملات التحويل (Conversion) والرسائل المباشرة عبر واتساب وماسينجر.</p>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-xl font-bold border-b border-brand-red/30 pb-2">إعادة الاستهداف</h4>
+                        <p class="text-gray-400">تذكير العملاء بالعروض والندرة (Scarcity) واستهداف مشاهدي الفيديوهات وزوار الموقع السابقين.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Summary / KPIs Icons -->
+        <section class="text-center space-y-12 reveal">
+            <h2 class="text-4xl font-bold">مؤشرات النجاح (KPIs)</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                <div class="glass-panel p-4 py-8">
+                    <div class="text-3xl mb-2">🔥</div>
+                    <div class="text-xs text-gray-400">معدل التفاعل</div>
+                </div>
+                <div class="glass-panel p-4 py-8">
+                    <div class="text-3xl mb-2">🎬</div>
+                    <div class="text-xs text-gray-400">مشاهدات الفيديو</div>
+                </div>
+                <div class="glass-panel p-4 py-8">
+                    <div class="text-3xl mb-2">📩</div>
+                    <div class="text-xs text-gray-400">تكلفة الرسالة</div>
+                </div>
+                <div class="glass-panel p-4 py-8">
+                    <div class="text-3xl mb-2">🛒</div>
+                    <div class="text-xs text-gray-400">عدد الطلبات</div>
+                </div>
+                <div class="glass-panel p-4 py-8">
+                    <div class="text-3xl mb-2">🔄</div>
+                    <div class="text-xs text-gray-400">تكرار الشراء</div>
+                </div>
+                <div class="glass-panel p-4 py-8">
+                    <div class="text-3xl mb-2">👥</div>
+                    <div class="text-xs text-gray-400">نمو المتابعين</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conclusion -->
+        <section class="max-w-4xl mx-auto glass-panel p-12 text-center reveal border-b-8 border-sea-turquoise">
+            <h2 class="text-3xl font-bold mb-6 text-sea-turquoise">الخلاصة</h2>
+            <p class="text-xl leading-relaxed text-gray-300">
+                تعتمد نجاح الخطة التسويقية لمطعم بروستيش على الانتقال من محتوى تقليدي ضعيف إلى محتوى واقعي كريتيف يعكس جودة المنتج، مع تقديم عروض ذكية واستغلال آراء العملاء، ثم تحويل هذا الزخم إلى مبيعات مستمرة من خلال حملات تحويل وإعادة استهداف مدروسة.
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-20 bg-black/50 border-t border-white/5 text-center">
+        <div class="container mx-auto px-6">
+            <img src="https://i.ibb.co/6cSjWzjs/file.jpg" alt="Shera3 Logo" class="w-32 h-32 mx-auto mb-8 rounded-xl border-2 border-white/10 grayscale opacity-50 transition duration-700">
+            <h4 class="text-2xl font-bold text-sea-turquoise mb-6">shera3 agency</h4>
+            
+            <!-- WhatsApp Contact Link -->
+            <div class="mb-10 reveal">
+                <a href="https://api.whatsapp.com/send/?phone=966552809979&text&type=phone_number&app_absent=0" target="_blank" class="contact-link">
+                    تواصل معنا عبر واتساب: 966552809979+
+                </a>
+            </div>
+
+            <p class="text-gray-500 mb-2">جميع الحقوق محفوظة لدى shera3 agency</p>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Interactive Square Logo Motion
+        const logo = document.getElementById('interactiveLogo');
+        const container = document.getElementById('heroLogoWrap');
+
+        document.addEventListener('mousemove', (e) => {
+            const { clientX, clientY } = e;
+            const rect = container.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            const moveX = (clientX - centerX) / 15;
+            const moveY = (clientY - centerY) / 15;
+
+            logo.style.transform = `rotateX(${-moveY}deg) rotateY(${moveX}deg) scale(1.1)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            logo.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
+        });
+
+        // 2. Reveal Sections on Scroll
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    
+                    // Specific trigger for progress bars inside sections
+                    const bars = entry.target.querySelectorAll('.progress-fill');
+                    bars.forEach(bar => {
+                        const targetWidth = bar.style.width;
+                        bar.style.width = '0%';
+                        setTimeout(() => bar.style.width = targetWidth, 300);
+                    });
+                }
+            });
+        }, { threshold: 0.1 });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // 3. Staggered reveal for list items
+        document.querySelectorAll('.glass-panel ul').forEach(list => {
+            const items = list.querySelectorAll('li');
+            items.forEach((item, index) => {
+                item.style.transitionDelay = `${index * 100}ms`;
+            });
+        });
+
+    </script>
+</body>
+</html>
